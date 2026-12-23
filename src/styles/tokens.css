@@ -1,0 +1,197 @@
+/* =====================================================================
+   DESIGN TOKENS — Single source of truth for all CSS custom properties
+   Theme: Calm private-bank research tool (emerald + ivory + flag accents)
+   ===================================================================== */
+:root {
+  /* Core brand & surface palette */
+  --ink: #10231c;
+  --ink-2: #2c4138;
+  --muted: #5b6c64;
+  --faint: #7c8b84;
+  --bg: #ffffff;
+  --bg-subtle: #f7faf8;
+  --card: #ffffff;
+  --soft: #f4f8f6;
+  --line: #e1e8e4;
+  --line-strong: #cbd8d1;
+  --line-hover: #b5c7be;
+
+  /* Primary emerald & accent */
+  --deep: #062b21;
+  --deep-translucent: rgba(6, 43, 33, 0.94);
+  --em: #0c4a39;
+  --accent: #0c5a45;
+  --accent-hover: #094635;
+  --accent-soft: #e7f2ed;
+  --accent-border: #9cc7b3;
+  --accent-ring: #3aa37f;
+  --gold: #d9a036;
+  --gold-soft: rgba(217, 160, 54, 0.16);
+  --header-h: 64px;
+  --header-muted: #9ebdb0;
+  --header-nav: #d3e5dd;
+  --header-border: rgba(255, 255, 255, 0.1);
+  --header-hover-bg: rgba(255, 255, 255, 0.08);
+  --header-active-bg: rgba(255, 255, 255, 0.14);
+  --brand-mark-bg: transparent;
+  --brand-mark-stroke: #a6d1be;
+
+  /* Light top navigation bar */
+  --nav-bg: rgba(255, 255, 255, 0.9);
+  --nav-ink: #10231c;
+  --nav-link: #2c4138;
+  --nav-muted: #5b6c64;
+  --nav-border: rgba(16, 35, 28, 0.08);
+  --nav-hover-bg: #f4f8f6;
+  --nav-active-line: #0c5a45;
+
+  /* Semantic status palette */
+  --ok: #137a46;
+  --ok-bg: #e5f4ec;
+  --ok-surface: #ecf8f1;
+  --ok-border: #b5e2c8;
+  --ok-chip-border: #a9dcc0;
+
+  --cond: #9a6200;
+  --cond-bg: #fdf3dc;
+  --cond-surface: #fff8e6;
+  --cond-border: #f0d9a0;
+  --cond-ink: #6b3c00;
+
+  --appr: #5b3fb0;
+  --appr-bg: #eee9fb;
+  --appr-surface: #f3efff;
+  --appr-border: #d6cbf5;
+
+  --rest: #b42318;
+  --rest-bg: #fdecea;
+  --rest-surface: #fdf0ee;
+  --rest-border: #f3c6c0;
+  --rest-ink: #7a1a12;
+
+  --unv: #4b5563;
+  --unv-bg: #eceff3;
+  --unv-surface: #f1f3f6;
+  --unv-border: #d5dae1;
+
+  --demo: #8a4b00;
+  --demo-bg: #fff4e0;
+  --demo-border: #f1d6a8;
+  --demo-dot: #e39a1c;
+  --demo-surface: #fffaf0;
+
+  --info-ink: #0d3f73;
+  --info-bg: #e8f3ff;
+  --info-border: #c7ddf5;
+
+  --ai-ink: #2a4fa8;
+  --ai-bg: #eef3ff;
+  --ai-border: #cdd9f5;
+
+  /* Home, gatebar, modal & footer tokens */
+  --hero-grad-start: #f5faf7;
+  --hero-grad-end: #eef5f1;
+  --hero-glow: rgba(12, 90, 69, 0.07);
+  --hero-flute-w: 64px;
+  --hero-flute-base: #f0f6f3;
+  --hero-flute-base-mid: #f7faf8;
+  --hero-flute-hi-0: rgba(255, 255, 255, 0.72);
+  --hero-flute-hi-1: rgba(255, 255, 255, 0.3);
+  --hero-flute-hi-2: rgba(255, 255, 255, 0.06);
+  --hero-flute-shadow-0: rgba(12, 59, 46, 0);
+  --hero-flute-shadow-1: rgba(12, 59, 46, 0.02);
+  --hero-flute-shadow-2: rgba(12, 59, 46, 0.055);
+  --hero-flute-shadow-3: rgba(12, 59, 46, 0.1);
+  --hero-map-bg: #f8fbf9;
+  --hero-map-dot: rgba(12, 74, 57, 0.12);
+  --footer-bg: #0a1f18;
+  --footer-ink: #b9cfc5;
+  --footer-border: rgba(255, 255, 255, 0.1);
+  --gate-bg: #faf6eb;
+  --gate-border: #e9dec2;
+  --gate-ink: #4f411b;
+  --gate-dot: #c28e1d;
+  --req-bg: #e9f4ef;
+  --req-border: #bcdccf;
+  --req-ink: #0c3a2e;
+  --modal-backdrop: rgba(6, 43, 33, 0.55);
+
+  /* Allocation mix bar palette */
+  --mix-deposit: #2a7d58;
+  --mix-bond: #4c74d9;
+  --mix-etf: #d08a1c;
+  --mix-reit: #8a5cd1;
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-display);
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Strict weight scale: 600 ceiling down to 300 */
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: clamp(28px, 3.4vw, 38px);
+  --text-hero: clamp(34px, 5vw, 56px);
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.25;
+  --leading-normal: 1.55;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 30px;
+  --space-8: 34px;
+
+  /* Radii */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r: 14px;
+  --r-hero: 20px;
+
+  /* Layout & controls */
+  --container-max: 1200px;
+  --wizard-max: 760px;
+  --control-h: 42px;
+  --control-h-sm: 34px;
+  --header-offset: 76px;
+
+  /* Elevation & focus */
+  --shadow-sm: 0 2px 10px rgba(16, 35, 28, 0.06);
+  --shadow-md: 0 8px 24px rgba(16, 35, 28, 0.12);
+  --shadow-lg: 0 14px 40px rgba(16, 35, 28, 0.18);
+  --shadow-stage: 0 24px 60px -28px rgba(6, 43, 33, 0.24), 0 4px 14px -6px rgba(6, 43, 33, 0.08);
+  --shadow-card-float: 0 14px 30px -12px rgba(6, 43, 33, 0.35), 0 0 0 1px var(--line);
+  --shadow-map-lg: 0 30px 60px -30px rgba(6, 43, 33, 0.35), 0 0 0 1px var(--line);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.25);
+  --shadow-flag: 0 18px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.25);
+  --focus-outline: 3px solid var(--accent-ring);
+
+  /* Z-index layers */
+  --z-sticky: 2;
+  --z-sticky-corner: 3;
+  --z-header: 20;
+  --z-dropdown: 40;
+  --z-toast: 50;
+  --z-tooltip: 60;
+
+  /* Motion */
+  --ease-fast: 0.15s ease;
+  --ease-base: 0.22s ease;
+}
