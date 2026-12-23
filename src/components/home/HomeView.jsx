@@ -173,7 +173,7 @@ export function HomeView() {
           }
         });
       },
-      { threshold: 0.06, rootMargin: "0px 0px -8% 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -2% 0px" }
     );
     targets.forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -218,10 +218,29 @@ export function HomeView() {
 
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+    const sc = spotsRef.current;
+    if (!sc) return;
+
+    let visible = false;
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              visible = entry.isIntersecting;
+            },
+            { threshold: 0.1 }
+          )
+        : null;
+    if (io) io.observe(sc);
+    else visible = true;
+
     const id = window.setInterval(() => {
-      if (!spotsPausedRef.current) scrollSpots(1);
+      if (visible && !spotsPausedRef.current) scrollSpots(1);
     }, 3500);
-    return () => window.clearInterval(id);
+    return () => {
+      io?.disconnect();
+      window.clearInterval(id);
+    };
   }, []);
 
   const originCode = profile.origin || "IN";
@@ -608,7 +627,7 @@ export function HomeView() {
                   <img
                     src={`/flags/${c.toLowerCase()}.svg`}
                     alt={`${cname(c)} flag`}
-                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
                 <div className="spot-body">

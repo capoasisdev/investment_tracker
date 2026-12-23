@@ -59,9 +59,7 @@
 }
 
 .res-util.is-stuck {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.97);
   border-bottom-color: var(--line);
   box-shadow: 0 6px 20px -16px rgba(6, 43, 33, 0.28);
 }

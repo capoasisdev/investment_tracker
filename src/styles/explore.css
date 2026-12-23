@@ -706,45 +706,19 @@
   animation: exp-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
 }
 
-.exp-anim .exp-qcard {
-  animation: exp-card-pop 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+.exp-anim .exp-quick-grid {
+  animation: exp-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both;
 }
 
-.exp-anim .exp-qcard:nth-child(1) { animation-delay: 0.42s; }
-.exp-anim .exp-qcard:nth-child(2) { animation-delay: 0.47s; }
-.exp-anim .exp-qcard:nth-child(3) { animation-delay: 0.52s; }
-.exp-anim .exp-qcard:nth-child(4) { animation-delay: 0.57s; }
-.exp-anim .exp-qcard:nth-child(5) { animation-delay: 0.54s; }
-.exp-anim .exp-qcard:nth-child(6) { animation-delay: 0.59s; }
-.exp-anim .exp-qcard:nth-child(7) { animation-delay: 0.64s; }
-.exp-anim .exp-qcard:nth-child(8) { animation-delay: 0.69s; }
-
-.exp-anim .exp-qcard-flag {
-  animation: exp-flag-zoom 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.48s both;
-}
-
-/* Below-the-fold one-shot scroll reveals */
-.exp-dir-sec {
-  contain: layout style;
-}
-
-[data-exp-reveal="dir"] .exp-sec-head,
-[data-exp-reveal="dir"] .exp-az,
-[data-exp-reveal="dir"] .exp-groups,
-[data-exp-reveal="notify"] {
+/* Below-the-fold one-shot scroll reveals (single block each) */
+[data-exp-reveal] {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.5s ease;
+  transform: translate3d(0, 18px, 0);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.42s ease;
 }
 
-[data-exp-reveal="dir"] .exp-az { transition-delay: 0.08s; }
-[data-exp-reveal="dir"] .exp-groups { transition-delay: 0.14s; }
-
-[data-exp-reveal="dir"].is-in .exp-sec-head,
-[data-exp-reveal="dir"].is-in .exp-az,
-[data-exp-reveal="dir"].is-in .exp-groups,
-[data-exp-reveal="notify"].is-in {
+[data-exp-reveal].is-in {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
@@ -756,9 +730,7 @@
   .exp-anim .exp-profile-bar,
   .exp-anim .exp-search-bar,
   .exp-anim .exp-section:not([data-exp-reveal]) .exp-sec-head,
-  .exp-anim .exp-qcard,
-  .exp-anim .exp-qcard-flag,
-  [data-exp-reveal] *,
+  .exp-anim .exp-quick-grid,
   [data-exp-reveal] {
     animation: none !important;
     transition: none !important;

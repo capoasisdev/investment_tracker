@@ -130,7 +130,16 @@ dialog.lockmsg::backdrop {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  transform: translateZ(0);
   background-image:
+    linear-gradient(
+      180deg,
+      var(--bg) 0%,
+      var(--bg) 4%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(255, 255, 255, 0) 50%,
+      var(--bg) 100%
+    ),
     repeating-linear-gradient(
       90deg,
       var(--hero-flute-hi-0) 0px,
@@ -147,22 +156,6 @@ dialog.lockmsg::backdrop {
       var(--hero-flute-base-mid) 50%,
       var(--hero-flute-base)
     );
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    transparent 4%,
-    #000000 50%,
-    #000000 50%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    transparent 4%,
-    #000000 50%,
-    #000000 50%,
-    transparent 100%
-  );
 }
 
 .site h2 {
@@ -303,9 +296,7 @@ dialog.lockmsg::backdrop {
   padding: 0 28px;
   border-radius: 14px;
   border: 1px solid rgba(16, 35, 28, 0.16);
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--deep);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -1801,29 +1792,24 @@ dialog.lockmsg::backdrop {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.055) 0px,
-    rgba(255, 255, 255, 0.02) 4px,
-    rgba(255, 255, 255, 0) 20px,
-    rgba(0, 0, 0, 0) 20px,
-    rgba(0, 0, 0, 0.08) 56px,
-    rgba(0, 0, 0, 0.16) var(--hero-flute-w)
-  );
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    #000000 32%,
-    #000000 68%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    #000000 32%,
-    #000000 68%,
-    transparent 100%
-  );
+  transform: translateZ(0);
+  background-image:
+    linear-gradient(
+      180deg,
+      var(--deep) 0%,
+      rgba(6, 43, 33, 0) 32%,
+      rgba(6, 43, 33, 0) 68%,
+      var(--deep) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.055) 0px,
+      rgba(255, 255, 255, 0.02) 4px,
+      rgba(255, 255, 255, 0) 20px,
+      rgba(0, 0, 0, 0) 20px,
+      rgba(0, 0, 0, 0.08) 56px,
+      rgba(0, 0, 0, 0.16) var(--hero-flute-w)
+    );
 }
 
 .h-final-in {
@@ -2169,243 +2155,22 @@ dialog.lockmsg::backdrop {
 }
 
 /* =====================================================================
-   CINEMATIC SCROLL-TRIGGERED SECTION REVEALS (GPU-composited)
-   Uses pure transform + opacity so Chromium/Safari maintain locked
-   60/120fps without full-card clip-path mask repaints.
+   SCROLL-TRIGGERED SECTION REVEALS (single clean motion per section)
+   One GPU-composited block entrance per section — zero per-item staggers.
    ===================================================================== */
-
-/* Shared section heading reveal */
-[data-reveal] .h-sec-head h2,
-[data-reveal] .sec-h h2,
-[data-reveal] .h-trust-copy h2,
-[data-reveal] .h-faq-head h2 {
+[data-reveal] {
+  opacity: 0;
   transform: translate3d(0, 22px, 0);
-  opacity: 0;
-  transition: transform 0.78s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.55s ease;
-}
-
-[data-reveal] .h-sec-head .h-sec-sub,
-[data-reveal] .h-trust-copy p,
-[data-reveal] .h-trust-notes,
-[data-reveal] .h-faq-head p,
-[data-reveal] .sec-h .btn {
-  transform: translate3d(0, 14px, 0);
-  opacity: 0;
-  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s,
-    opacity 0.5s ease 0.1s;
-}
-
-[data-reveal].is-in .h-sec-head h2,
-[data-reveal].is-in .sec-h h2,
-[data-reveal].is-in .h-trust-copy h2,
-[data-reveal].is-in .h-faq-head h2,
-[data-reveal].is-in .h-sec-head .h-sec-sub,
-[data-reveal].is-in .h-trust-copy p,
-[data-reveal].is-in .h-trust-notes,
-[data-reveal].is-in .h-faq-head p,
-[data-reveal].is-in .sec-h .btn {
-  transform: translate3d(0, 0, 0);
-  opacity: 1;
-}
-
-/* 1. How it works — stepped vertical rise + piping arrows + staggered preview rows */
-[data-reveal="how"] .step {
-  transform: translate3d(0, 28px, 0) scale(0.985);
-  opacity: 0;
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.55s ease;
-}
-
-[data-reveal="how"] .step:nth-of-type(1) { transition-delay: 0.06s; }
-[data-reveal="how"] .step:nth-of-type(2) { transition-delay: 0.18s; }
-[data-reveal="how"] .step:nth-of-type(3) { transition-delay: 0.30s; }
-
-[data-reveal="how"].is-in .step {
-  transform: translate3d(0, 0, 0) scale(1);
-  opacity: 1;
-}
-
-[data-reveal="how"] .step .viz-row {
-  transform: translate3d(-12px, 0, 0);
-  opacity: 0;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.4s ease;
-}
-
-[data-reveal="how"] .step:nth-of-type(1) .viz-row:nth-of-type(2) { transition-delay: 0.24s; }
-[data-reveal="how"] .step:nth-of-type(1) .viz-row:nth-of-type(3) { transition-delay: 0.30s; }
-[data-reveal="how"] .step:nth-of-type(1) .viz-row:nth-of-type(4) { transition-delay: 0.36s; }
-[data-reveal="how"] .step:nth-of-type(2) .viz-row:nth-of-type(2) { transition-delay: 0.36s; }
-[data-reveal="how"] .step:nth-of-type(2) .viz-row:nth-of-type(3) { transition-delay: 0.42s; }
-[data-reveal="how"] .step:nth-of-type(2) .viz-row:nth-of-type(4) { transition-delay: 0.48s; }
-[data-reveal="how"] .step:nth-of-type(3) .viz-row:nth-of-type(2) { transition-delay: 0.48s; }
-[data-reveal="how"] .step:nth-of-type(3) .viz-row:nth-of-type(3) { transition-delay: 0.54s; }
-[data-reveal="how"] .step:nth-of-type(3) .viz-row:nth-of-type(4) { transition-delay: 0.60s; }
-
-[data-reveal="how"].is-in .step .viz-row {
-  transform: translate3d(0, 0, 0);
-  opacity: 1;
-}
-
-[data-reveal="how"] .step-arrow {
-  transform: translate3d(-12px, 0, 0) scale(0.85);
-  opacity: 0;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.4s ease;
-}
-
-[data-reveal="how"] .step-arrow:nth-of-type(1) { transition-delay: 0.16s; }
-[data-reveal="how"] .step-arrow:nth-of-type(2) { transition-delay: 0.28s; }
-
-[data-reveal="how"].is-in .step-arrow {
-  transform: translate3d(0, 0, 0) scale(1);
-  opacity: 1;
-}
-
-/* 2. Everything you need — diagonal wave + icon spring + index settle */
-[data-reveal="feat"] .ft {
-  transform: translate3d(0, 26px, 0) scale(0.97);
-  opacity: 0;
-  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.5s ease;
-}
-
-[data-reveal="feat"] .ft:nth-child(1) { transition-delay: 0.04s; }
-[data-reveal="feat"] .ft:nth-child(2) { transition-delay: 0.10s; }
-[data-reveal="feat"] .ft:nth-child(3) { transition-delay: 0.16s; }
-[data-reveal="feat"] .ft:nth-child(4) { transition-delay: 0.14s; }
-[data-reveal="feat"] .ft:nth-child(5) { transition-delay: 0.20s; }
-[data-reveal="feat"] .ft:nth-child(6) { transition-delay: 0.26s; }
-
-[data-reveal="feat"].is-in .ft {
-  transform: translate3d(0, 0, 0) scale(1);
-  opacity: 1;
-}
-
-[data-reveal="feat"] .ft-i {
-  transform: scale(0.75) rotate(-8deg);
-  opacity: 0;
-  transition: transform 0.58s cubic-bezier(0.34, 1.56, 0.64, 1) 0.22s,
-    opacity 0.4s ease 0.18s;
-}
-
-[data-reveal="feat"].is-in .ft-i {
-  transform: scale(1) rotate(0deg);
-  opacity: 1;
-}
-
-[data-reveal="feat"] .ft-idx {
-  transform: translate3d(10px, 0, 0);
-  opacity: 0;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.24s,
-    opacity 0.4s ease 0.24s;
-}
-
-[data-reveal="feat"].is-in .ft-idx {
-  transform: translate3d(0, 0, 0);
-  opacity: 1;
-}
-
-/* 3. Popular destinations — crisp optical zoom flag settle */
-[data-reveal="spots"] .spot {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0) scale(0.96);
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-[data-reveal="spots"] .spot:nth-child(1) { transition-delay: 0.04s; }
-[data-reveal="spots"] .spot:nth-child(2) { transition-delay: 0.09s; }
-[data-reveal="spots"] .spot:nth-child(3) { transition-delay: 0.14s; }
-[data-reveal="spots"] .spot:nth-child(4) { transition-delay: 0.19s; }
-[data-reveal="spots"] .spot:nth-child(5) { transition-delay: 0.24s; }
-[data-reveal="spots"] .spot:nth-child(6) { transition-delay: 0.28s; }
-[data-reveal="spots"] .spot:nth-child(7) { transition-delay: 0.32s; }
-[data-reveal="spots"] .spot:nth-child(8) { transition-delay: 0.36s; }
-
-[data-reveal="spots"].is-in .spot {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-[data-reveal="spots"] .spot-flag img {
-  transform: scale(1.08);
-  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
-}
-
-[data-reveal="spots"].is-in .spot-flag img {
-  transform: scale(1);
-}
-
-[data-reveal="spots"] .spot-nav {
-  opacity: 0;
-  transform: translate3d(0, 10px, 0) scale(0.94);
-  transition: opacity 0.5s ease 0.28s,
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.28s;
-}
-
-[data-reveal="spots"].is-in .spot-nav {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-/* 4. Built on official sources — Swiss ledger staggered horizontal glide */
-[data-reveal="trust"] .srcs li {
-  transform: translate3d(-16px, 0, 0);
-  opacity: 0;
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
     opacity 0.45s ease;
 }
 
-[data-reveal="trust"] .srcs li:nth-child(1) { transition-delay: 0.04s; }
-[data-reveal="trust"] .srcs li:nth-child(2) { transition-delay: 0.08s; }
-[data-reveal="trust"] .srcs li:nth-child(3) { transition-delay: 0.12s; }
-[data-reveal="trust"] .srcs li:nth-child(4) { transition-delay: 0.16s; }
-[data-reveal="trust"] .srcs li:nth-child(5) { transition-delay: 0.20s; }
-[data-reveal="trust"] .srcs li:nth-child(6) { transition-delay: 0.24s; }
-[data-reveal="trust"] .srcs li:nth-child(7) { transition-delay: 0.28s; }
-[data-reveal="trust"] .srcs li:nth-child(8) { transition-delay: 0.32s; }
-
-[data-reveal="trust"].is-in .srcs li {
-  transform: translate3d(0, 0, 0);
+[data-reveal].is-in {
   opacity: 1;
-}
-
-/* 5. Questions — hairline sweep & locking + icon */
-[data-reveal="faq"] .h-faq-list details {
-  transform: translate3d(-14px, 0, 0);
-  opacity: 0;
-  transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.45s ease;
-}
-
-[data-reveal="faq"] .h-faq-list details:nth-child(1) { transition-delay: 0.05s; }
-[data-reveal="faq"] .h-faq-list details:nth-child(2) { transition-delay: 0.10s; }
-[data-reveal="faq"] .h-faq-list details:nth-child(3) { transition-delay: 0.15s; }
-[data-reveal="faq"] .h-faq-list details:nth-child(4) { transition-delay: 0.20s; }
-[data-reveal="faq"] .h-faq-list details:nth-child(5) { transition-delay: 0.25s; }
-[data-reveal="faq"] .h-faq-list details:nth-child(6) { transition-delay: 0.30s; }
-
-[data-reveal="faq"].is-in .h-faq-list details {
   transform: translate3d(0, 0, 0);
-  opacity: 1;
 }
 
-[data-reveal="faq"] .faq-ico {
-  transform: rotate(-45deg);
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
-}
-
-[data-reveal="faq"].is-in .faq-ico {
-  transform: rotate(0deg);
-}
-
-[data-reveal="faq"].is-in details[open] .faq-ico {
-  transform: rotate(45deg);
-}
-
-/* 6. Closing dark fluted CTA — bookends the hero opening shot */
+/* Closing dark fluted CTA keeps its single specular light sheen */
 .h-final::before {
   z-index: -2;
 }
@@ -2440,49 +2205,11 @@ dialog.lockmsg::backdrop {
   animation: h-light-sweep 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
-[data-reveal="final"] h2 {
-  transform: translate3d(0, 26px, 0);
-  opacity: 0;
-  transition: transform 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
-    opacity 0.55s ease 0.06s;
-}
-
-[data-reveal="final"] .h-final-sub {
-  transform: translate3d(0, 14px, 0);
-  opacity: 0;
-  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.18s,
-    opacity 0.5s ease 0.18s;
-}
-
-[data-reveal="final"] .final-btn-primary {
-  transform: translate3d(0, 12px, 0) scale(0.94);
-  opacity: 0;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.28s,
-    opacity 0.45s ease 0.28s;
-}
-
-[data-reveal="final"] .final-btn-secondary {
-  transform: translate3d(0, 12px, 0);
-  opacity: 0;
-  transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.38s,
-    opacity 0.45s ease 0.38s;
-}
-
-[data-reveal="final"].is-in h2,
-[data-reveal="final"].is-in .h-final-sub,
-[data-reveal="final"].is-in .final-btn-primary,
-[data-reveal="final"].is-in .final-btn-secondary {
-  transform: translate3d(0, 0, 0) scale(1);
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] *,
-  [data-reveal] *::before,
-  [data-reveal] *::after {
+  [data-reveal],
+  .h-final-sheen::before {
     transition: none !important;
     animation: none !important;
-    clip-path: none !important;
     transform: none !important;
     opacity: 1 !important;
   }

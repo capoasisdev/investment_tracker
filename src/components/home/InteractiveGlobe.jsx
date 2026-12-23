@@ -333,7 +333,7 @@ export function InteractiveGlobe({ origin, docs }) {
                 rafId = requestAnimationFrame(renderLoop);
               }
             },
-            { rootMargin: "120px 0px" }
+            { rootMargin: "0px" }
           )
         : null;
     if (globeIO) globeIO.observe(wrap);
