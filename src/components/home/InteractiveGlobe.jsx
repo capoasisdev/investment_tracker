@@ -126,6 +126,26 @@ function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t);
 }
 
+function easeOutExpo(t) {
+  return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+}
+
+function easeOutCubic(t) {
+  const u = 1 - Math.max(0, Math.min(1, t));
+  return 1 - u * u * u;
+}
+
+function easeOutBack(t) {
+  const x = Math.max(0, Math.min(1, t));
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+function clamp01(v) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
 export function InteractiveGlobe({ origin, docs }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
@@ -168,8 +188,13 @@ export function InteractiveGlobe({ origin, docs }) {
     let disposed = false;
 
     const routeMeshes = {};
+    const routeMeta = {};
     const nodeGroups = {};
     const pinVecs = {};
+    const destOrder = [];
+    let pulseMesh = null;
+    let globeIntroStart = null;
+    let userDragged = false;
     MARKET_CODES.forEach((code) => {
       const [lat, lng] = FEATURED_COORDS[code];
       pinVecs[code] = latLngToVec3(lat, lng, 1.011);
@@ -201,10 +226,17 @@ export function InteractiveGlobe({ origin, docs }) {
 
     // Orient camera cleanly facing the user's origin country
     const initVec = pinVecs[originRef.current];
-    const camPos = initVec.clone().multiplyScalar(2.6);
-    camPos.y = 0.85;
-    camPos.normalize().multiplyScalar(2.6);
-    camera.position.copy(camPos);
+    const targetCamPos = initVec.clone().multiplyScalar(2.6);
+    targetCamPos.y = 0.85;
+    targetCamPos.normalize().multiplyScalar(2.6);
+
+    // Cinematic opening vantage: rotated slightly east & tilted back before dollying in
+    const startCamPos = targetCamPos.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), reducedMotion ? 0 : 0.62);
+    startCamPos.y += reducedMotion ? 0 : 0.34;
+    startCamPos.normalize().multiplyScalar(2.6);
+    camera.position.copy(reducedMotion ? targetCamPos : startCamPos);
+    camera.zoom = reducedMotion ? 1 : 0.78;
+    camera.updateProjectionMatrix();
 
     controls = new OrbitControls(camera, canvas);
     controls.enablePan = false;
@@ -213,7 +245,7 @@ export function InteractiveGlobe({ origin, docs }) {
     controls.dampingFactor = 0.06;
     controls.minPolarAngle = 0.22 * Math.PI;
     controls.maxPolarAngle = 0.78 * Math.PI;
-    controls.autoRotate = !reducedMotion;
+    controls.autoRotate = false;
     controls.autoRotateSpeed = 0.28;
 
     mapCanvas = document.createElement("canvas");
@@ -288,6 +320,24 @@ export function InteractiveGlobe({ origin, docs }) {
     const ro = new ResizeObserver(handleResize);
     ro.observe(wrap);
 
+    // Pause WebGL render loop while globe is scrolled off-screen to keep page scrolling silky 60fps
+    let inView = true;
+    let loopRunning = false;
+    const globeIO =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = entry.isIntersecting;
+              if (inView && !disposed && globeIntroStart != null && !loopRunning) {
+                loopRunning = true;
+                rafId = requestAnimationFrame(renderLoop);
+              }
+            },
+            { rootMargin: "120px 0px" }
+          )
+        : null;
+    if (globeIO) globeIO.observe(wrap);
+
     fetch("/maps/globe-countries.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Map fetch failed"))))
       .then((data) => {
@@ -322,23 +372,39 @@ export function InteractiveGlobe({ origin, docs }) {
         rimMesh.name = "rim";
         scene.add(rimMesh);
 
-        // Smooth curved route ribbons from origin to every pin
+        // Smooth curved route ribbons that draw outward from origin
         const oVec = latLngToVec3(
           FEATURED_COORDS[originRef.current][0],
           FEATURED_COORDS[originRef.current][1],
           1
         );
-        MARKET_CODES.filter((c) => c !== originRef.current).forEach((code) => {
+        const sortedDests = MARKET_CODES.filter((c) => c !== originRef.current).sort((a, b) => {
+          const da = oVec.angleTo(latLngToVec3(FEATURED_COORDS[a][0], FEATURED_COORDS[a][1], 1));
+          const db = oVec.angleTo(latLngToVec3(FEATURED_COORDS[b][0], FEATURED_COORDS[b][1], 1));
+          return da - db;
+        });
+
+        sortedDests.forEach((code, idx) => {
+          destOrder.push(code);
           const dVec = latLngToVec3(FEATURED_COORDS[code][0], FEATURED_COORDS[code][1], 1);
           const curve = createRouteCurve(oVec, dVec);
           const tubeGeom = new THREE.TubeGeometry(curve, 48, 0.004, 6, false);
+          const totalCount = tubeGeom.index ? tubeGeom.index.count : tubeGeom.attributes.position.count;
+          if (!reducedMotion) {
+            tubeGeom.setDrawRange(0, 0);
+          }
           const tubeMat = new THREE.MeshBasicMaterial({
             color: 0x0c4a39,
             transparent: true,
-            opacity: 0.55,
+            opacity: reducedMotion ? 0.55 : 0.7,
           });
           const mesh = new THREE.Mesh(tubeGeom, tubeMat);
           routeMeshes[code] = mesh;
+          routeMeta[code] = {
+            totalCount,
+            delay: 0.38 + idx * 0.075,
+            dur: 0.62,
+          };
           scene.add(mesh);
         });
 
@@ -364,13 +430,29 @@ export function InteractiveGlobe({ origin, docs }) {
           const p = pinVecs[code];
           g.position.copy(p);
           g.lookAt(p.clone().multiplyScalar(2));
-          g.scale.setScalar(isOrigin ? 1.38 : 1.12);
+          g.scale.setScalar(reducedMotion ? (isOrigin ? 1.38 : 1.12) : 0.001);
           nodeGroups[code] = g;
           scene.add(g);
         });
 
+        // Single expanding radar pulse ring at origin on arrival
+        const pulseGeom = new THREE.RingGeometry(0.032, 0.044, 48);
+        const pulseMat = new THREE.MeshBasicMaterial({
+          color: 0x0c5a45,
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide,
+        });
+        pulseMesh = new THREE.Mesh(pulseGeom, pulseMat);
+        const originPinPos = pinVecs[originRef.current];
+        pulseMesh.position.copy(originPinPos);
+        pulseMesh.lookAt(originPinPos.clone().multiplyScalar(2));
+        scene.add(pulseMesh);
+
         paintOriginHighlight();
         handleResize();
+        globeIntroStart = performance.now();
+        loopRunning = true;
         renderLoop();
       })
       .catch(() => {
@@ -378,6 +460,7 @@ export function InteractiveGlobe({ origin, docs }) {
       });
 
     const onPointerDown = () => {
+      userDragged = true;
       controls.autoRotate = false;
     };
 
@@ -387,9 +470,83 @@ export function InteractiveGlobe({ origin, docs }) {
     const tmpProj = new THREE.Vector3();
 
     const renderLoop = () => {
-      if (disposed) return;
+      if (disposed || !inView) {
+        loopRunning = false;
+        return;
+      }
       rafId = requestAnimationFrame(renderLoop);
+
+      const elapsed = globeIntroStart != null ? (performance.now() - globeIntroStart) / 1000 : 0;
+
+      // Act 1: Cinematic camera dolly-in & rotation settle (0 -> 1.55s)
+      if (!reducedMotion && !userDragged) {
+        if (elapsed < 1.55) {
+          const camT = easeOutExpo(clamp01(elapsed / 1.55));
+          camera.position.lerpVectors(startCamPos, targetCamPos, camT);
+          camera.zoom = 0.78 + 0.22 * camT;
+          camera.updateProjectionMatrix();
+        } else if (!controls.autoRotate) {
+          camera.zoom = 1;
+          camera.updateProjectionMatrix();
+          controls.autoRotate = true;
+        }
+      }
+
       controls.update();
+
+      // Act 2: Origin pin bloom + single expanding halo pulse
+      const originGroup = nodeGroups[originRef.current];
+      if (originGroup) {
+        if (reducedMotion) {
+          originGroup.scale.setScalar(1.38);
+        } else {
+          const pt = clamp01((elapsed - 0.16) / 0.42);
+          originGroup.scale.setScalar(Math.max(0.001, 1.38 * easeOutBack(pt)));
+        }
+      }
+      if (pulseMesh && !reducedMotion) {
+        const pulseT = clamp01((elapsed - 0.30) / 1.25);
+        if (pulseT > 0 && pulseT < 1) {
+          const ep = easeOutCubic(pulseT);
+          pulseMesh.scale.setScalar(1 + ep * 4.4);
+          pulseMesh.material.opacity = (1 - pulseT) * 0.48;
+        } else {
+          pulseMesh.material.opacity = 0;
+        }
+      }
+
+      // Act 3: Great-circle route arcs draw outward from origin, pins pop on landing
+      const cardReveal = {};
+      if (reducedMotion) {
+        MARKET_CODES.forEach((c) => {
+          cardReveal[c] = 1;
+        });
+      } else {
+        cardReveal[originRef.current] = easeOutCubic(clamp01((elapsed - 0.28) / 0.42));
+        for (let i = 0; i < destOrder.length; i++) {
+          const code = destOrder[i];
+          const meta = routeMeta[code];
+          const mesh = routeMeshes[code];
+          const rawT = clamp01((elapsed - meta.delay) / meta.dur);
+          const drawT = easeOutCubic(rawT);
+          if (mesh?.geometry) {
+            const count = Math.floor((drawT * meta.totalCount) / 3) * 3;
+            mesh.geometry.setDrawRange(0, count);
+            // Settle ribbon opacity from luminous 0.72 -> calm 0.55 once drawn
+            if (mesh.material) {
+              mesh.material.opacity = rawT < 1 ? 0.72 : 0.72 - 0.17 * clamp01((elapsed - meta.delay - meta.dur) / 0.5);
+            }
+          }
+          // Pin blooms right as the arc reaches its destination
+          const landTime = meta.delay + meta.dur * 0.78;
+          const pinT = clamp01((elapsed - landTime) / 0.38);
+          const g = nodeGroups[code];
+          if (g) {
+            g.scale.setScalar(Math.max(0.001, 1.12 * easeOutBack(pinT)));
+          }
+          cardReveal[code] = easeOutCubic(clamp01((elapsed - landTime - 0.06) / 0.38));
+        }
+      }
 
       const rim = scene.getObjectByName("rim");
       if (rim) rim.quaternion.copy(camera.quaternion);
@@ -404,13 +561,14 @@ export function InteractiveGlobe({ origin, docs }) {
 
         const worldPt = pinVecs[code];
         tmpView.copy(worldPt).applyMatrix4(camera.matrixWorldInverse);
-        // Camera sits at ~z=2.6 looking at origin; visible hemisphere has camera-space z > -2.6
         const worldNormal = worldPt.clone().normalize();
         const camDir = camera.position.clone().normalize();
         const facing = worldNormal.dot(camDir);
 
         const isOrigin = code === originRef.current;
-        const opacity = smoothstep(isOrigin ? -0.05 : 0.08, isOrigin ? 0.2 : 0.34, facing);
+        const baseOpacity = smoothstep(isOrigin ? -0.05 : 0.08, isOrigin ? 0.2 : 0.34, facing);
+        const rev = cardReveal[code] ?? 1;
+        const opacity = baseOpacity * rev;
 
         if (opacity < 0.02) {
           el.style.opacity = "0";
@@ -420,16 +578,17 @@ export function InteractiveGlobe({ origin, docs }) {
         tmpProj.copy(worldPt).project(camera);
         const sx = (tmpProj.x + 1) * 0.5 * sizePx;
         const sy = (1 - tmpProj.y) * 0.5 * sizePx;
+        const sc = 0.88 + 0.12 * rev;
 
         // Nudge edge pins slightly inward so labels never clip off the globe edge
         const marginX = isOrigin ? 56 : 52;
         const clampedX = Math.max(marginX, Math.min(sizePx - marginX, sx));
         if (isOrigin) {
           const clampedY = Math.max(14, Math.min(sizePx - 30, sy + 14));
-          el.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) translate(-50%, 0%)`;
+          el.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) translate(-50%, 0%) scale(${sc.toFixed(3)})`;
         } else {
           const clampedY = Math.max(30, Math.min(sizePx - 14, sy - 12));
-          el.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) translate(-50%, -100%)`;
+          el.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) translate(-50%, -100%) scale(${sc.toFixed(3)})`;
         }
         el.style.opacity = opacity.toFixed(3);
         el.style.zIndex = isOrigin ? "6" : String(Math.round(facing * 5) + 1);
@@ -440,6 +599,7 @@ export function InteractiveGlobe({ origin, docs }) {
       disposed = true;
       cancelAnimationFrame(rafId);
       ro.disconnect();
+      globeIO?.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown);
       controls?.dispose();
       texture?.dispose();

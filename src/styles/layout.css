@@ -2,9 +2,7 @@
    LAYOUT — Top navigation header, main container, welcome & hero banners
    ===================================================================== */
 header.top {
-  background: var(--nav-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.97);
   color: var(--nav-ink);
   position: sticky;
   top: 0;
@@ -15,8 +13,6 @@ header.top {
 
 header.top.is-home:not(.is-scrolled) {
   background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   border-bottom-color: transparent;
 }
 

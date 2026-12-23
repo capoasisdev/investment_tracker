@@ -573,3 +573,200 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* =====================================================================
+   CINEMATIC EXPLORE ENTRANCE & SCROLL REVEALS (GPU-composited)
+   ===================================================================== */
+@keyframes exp-glass-open {
+  0% {
+    opacity: 0;
+    transform: scaleX(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes exp-light-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.65;
+  }
+  78% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateX(340%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes exp-title-rise {
+  0% {
+    transform: translate3d(0, 112%, 0) rotate(0.7deg);
+    opacity: 0.001;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes exp-fade-up {
+  0% {
+    transform: translate3d(0, 18px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes exp-card-pop {
+  0% {
+    transform: translate3d(0, 22px, 0) scale(0.97);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes exp-flag-zoom {
+  0% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.exp-anim .exp-hero {
+  overflow-x: clip;
+}
+
+.exp-anim .exp-hero::before {
+  z-index: -2;
+  animation: exp-glass-open 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.exp-glass-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.exp-glass-sheen::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 32%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.52) 46%,
+    rgba(218, 240, 230, 0.38) 54%,
+    transparent 100%
+  );
+  animation: exp-light-sweep 1.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.exp-title {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.exp-title-in {
+  display: inline-block;
+  transform-origin: left bottom;
+  animation: exp-title-rise 0.88s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.exp-anim .exp-profile-bar {
+  animation: exp-fade-up 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+.exp-anim .exp-search-bar {
+  animation: exp-card-pop 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+}
+
+.exp-anim .exp-section:not([data-exp-reveal]) .exp-sec-head {
+  animation: exp-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+.exp-anim .exp-qcard {
+  animation: exp-card-pop 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.exp-anim .exp-qcard:nth-child(1) { animation-delay: 0.42s; }
+.exp-anim .exp-qcard:nth-child(2) { animation-delay: 0.47s; }
+.exp-anim .exp-qcard:nth-child(3) { animation-delay: 0.52s; }
+.exp-anim .exp-qcard:nth-child(4) { animation-delay: 0.57s; }
+.exp-anim .exp-qcard:nth-child(5) { animation-delay: 0.54s; }
+.exp-anim .exp-qcard:nth-child(6) { animation-delay: 0.59s; }
+.exp-anim .exp-qcard:nth-child(7) { animation-delay: 0.64s; }
+.exp-anim .exp-qcard:nth-child(8) { animation-delay: 0.69s; }
+
+.exp-anim .exp-qcard-flag {
+  animation: exp-flag-zoom 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.48s both;
+}
+
+/* Below-the-fold one-shot scroll reveals */
+.exp-dir-sec {
+  contain: layout style;
+}
+
+[data-exp-reveal="dir"] .exp-sec-head,
+[data-exp-reveal="dir"] .exp-az,
+[data-exp-reveal="dir"] .exp-groups,
+[data-exp-reveal="notify"] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.5s ease;
+}
+
+[data-exp-reveal="dir"] .exp-az { transition-delay: 0.08s; }
+[data-exp-reveal="dir"] .exp-groups { transition-delay: 0.14s; }
+
+[data-exp-reveal="dir"].is-in .exp-sec-head,
+[data-exp-reveal="dir"].is-in .exp-az,
+[data-exp-reveal="dir"].is-in .exp-groups,
+[data-exp-reveal="notify"].is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-anim .exp-hero::before,
+  .exp-glass-sheen::before,
+  .exp-title-in,
+  .exp-anim .exp-profile-bar,
+  .exp-anim .exp-search-bar,
+  .exp-anim .exp-section:not([data-exp-reveal]) .exp-sec-head,
+  .exp-anim .exp-qcard,
+  .exp-anim .exp-qcard-flag,
+  [data-exp-reveal] *,
+  [data-exp-reveal] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .exp-glass-sheen {
+    display: none;
+  }
+}

@@ -16,8 +16,36 @@ export function ExploreView() {
   const { profile, docs, loadDoc, openCountry, setView, setEditField } = useApp();
   const [query, setQuery] = useState("");
   const [letter, setLetter] = useState("ALL");
+  const pageRef = useRef(null);
   const inputId = useId();
   const requestedRef = useRef(false);
+
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+    const targets = Array.from(root.querySelectorAll("[data-exp-reveal]"));
+    if (!targets.length) return;
+
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-in"));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.05, rootMargin: "0px 0px -6% 0px" }
+    );
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   const recentSet = useMemo(() => new Set(profile.recent || []), [profile.recent]);
 
@@ -77,10 +105,13 @@ export function ExploreView() {
   const showQuick = !q && letter === "ALL" && quick.length > 0;
 
   return (
-    <div className="exp-page">
+    <div className="exp-page exp-anim" ref={pageRef}>
       <section className="exp-hero">
+        <div className="exp-glass-sheen" aria-hidden="true" />
         <div className="exp-hero-in">
-          <h1>Where would you like to invest?</h1>
+          <h1 className="exp-title">
+            <span className="exp-title-in">Where would you like to invest?</span>
+          </h1>
           <div className="exp-profile-bar" aria-label="Your profile summary">
             <span className="exp-pf-item">
               <span className="exp-pf-k">Citizenship</span>
@@ -263,7 +294,7 @@ export function ExploreView() {
           </section>
         )}
 
-        <section className="exp-section" aria-label="All countries directory">
+        <section className="exp-section exp-dir-sec" aria-label="All countries directory" data-exp-reveal="dir">
           <div className="exp-sec-head">
             <h2>All countries</h2>
           </div>
@@ -324,7 +355,7 @@ export function ExploreView() {
           )}
         </section>
 
-        <div className="exp-notify">
+        <div className="exp-notify" data-exp-reveal="notify">
           <NotifyCard />
         </div>
       </div>

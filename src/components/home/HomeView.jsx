@@ -148,8 +148,36 @@ export function HomeView() {
     openFromHome,
   } = useApp();
 
+  const siteRef = useRef(null);
   const spotsRef = useRef(null);
   const spotsPausedRef = useRef(false);
+
+  useEffect(() => {
+    const root = siteRef.current;
+    if (!root) return;
+    const targets = Array.from(root.querySelectorAll("[data-reveal]"));
+    if (!targets.length) return;
+
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-in"));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.06, rootMargin: "0px 0px -8% 0px" }
+    );
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     loadShapes();
@@ -199,13 +227,28 @@ export function HomeView() {
   const originCode = profile.origin || "IN";
 
   return (
-    <div className="site">
-      <div className="h-above-fold">
+    <div className="site" ref={siteRef}>
+      <div className="h-above-fold h-anim-hero">
+        <div className="h-glass-sheen" aria-hidden="true" />
         <section className="h-hero">
           <div className="h-hero-inner">
             <div className="h-copy">
-              <h1>
-                Invest across borders with the rules already worked out
+              <h1 className="h-title">
+                <span className="h-line">
+                  <span className="h-line-in" style={{ "--d": "0.10s" }}>
+                    Invest across borders
+                  </span>
+                </span>
+                <span className="h-line">
+                  <span className="h-line-in" style={{ "--d": "0.20s" }}>
+                    with the rules already
+                  </span>
+                </span>
+                <span className="h-line">
+                  <span className="h-line-in" style={{ "--d": "0.30s" }}>
+                    worked out
+                  </span>
+                </span>
               </h1>
 
               <p className="h-lead">
@@ -277,27 +320,35 @@ export function HomeView() {
 
         <section className="h-stats-sec" aria-label="At a glance">
           <div className="h-stats">
-            <div>
-              <b>195</b>
+            <div style={{ "--si": 0 }}>
+              <b className="h-stat-mask">
+                <span>195</span>
+              </b>
               <span>countries covered worldwide · official-source research</span>
             </div>
-            <div>
-              <b>5</b>
+            <div style={{ "--si": 1 }}>
+              <b className="h-stat-mask">
+                <span>5</span>
+              </b>
               <span>asset classes: property, shares, bonds, deposits, business</span>
             </div>
-            <div>
-              <b>Daily</b>
+            <div style={{ "--si": 2 }}>
+              <b className="h-stat-mask">
+                <span>Daily</span>
+              </b>
               <span>rates and research snapshots refreshed</span>
             </div>
-            <div>
-              <b>Cited</b>
+            <div style={{ "--si": 3 }}>
+              <b className="h-stat-mask">
+                <span>Cited</span>
+              </b>
               <span>every figure shows its date and source</span>
             </div>
           </div>
         </section>
       </div>
 
-      <section className="h-sec h-how-sec">
+      <section className="h-sec h-how-sec" data-reveal="how">
         <div className="h-sec-head">
           <h2>How it works</h2>
           <p className="h-sec-sub">
@@ -470,7 +521,7 @@ export function HomeView() {
         </div>
       </section>
 
-      <section className="h-sec h-alt h-feat-sec">
+      <section className="h-sec h-alt h-feat-sec" data-reveal="feat">
         <div className="h-sec-head">
           <h2>Everything you need before you invest abroad</h2>
           <p className="h-sec-sub">
@@ -500,7 +551,7 @@ export function HomeView() {
         </div>
       </section>
 
-      <section className="h-sec">
+      <section className="h-sec h-spots-sec" data-reveal="spots">
         <div className="sec-h">
           <h2>Popular destinations</h2>
           <button
@@ -635,7 +686,7 @@ export function HomeView() {
         </div>
       </section>
 
-      <section className="h-sec h-alt h-trust-sec">
+      <section className="h-sec h-alt h-trust-sec" data-reveal="trust">
         <div className="h-trust">
           <div className="h-trust-copy">
             <h2>Built on official sources</h2>
@@ -664,7 +715,7 @@ export function HomeView() {
         </div>
       </section>
 
-      <section className="h-sec h-faq-sec">
+      <section className="h-sec h-faq-sec" data-reveal="faq">
         <div className="h-faq-grid">
           <div className="h-faq-head">
             <h2>Questions</h2>
@@ -691,7 +742,8 @@ export function HomeView() {
         </div>
       </section>
 
-      <section className="h-final">
+      <section className="h-final" data-reveal="final">
+        <div className="h-final-sheen" aria-hidden="true" />
         <div className="h-final-in">
           <h2>Find out what you can invest in — in any country</h2>
           <p className="h-final-sub">

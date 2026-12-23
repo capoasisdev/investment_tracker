@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../../context/AppContext";
 import { COUNTRIES } from "../../data/countries";
 import { WCOLS } from "../../data/glossary";
@@ -43,6 +43,34 @@ function formatCell(col, x) {
 export function WorldView() {
   const { worldState, setWorldState, loadWorld, openCountry } = useApp();
   const [filter, setFilter] = useState("all");
+  const pageRef = useRef(null);
+
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+    const targets = Array.from(root.querySelectorAll("[data-world-reveal]"));
+    if (!targets.length) return;
+
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-in"));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.05, rootMargin: "0px 0px -6% 0px" }
+    );
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [Boolean(worldState.macro)]);
 
   useEffect(() => {
     if (!worldState.loaded && !worldState.loading) {
@@ -157,13 +185,14 @@ export function WorldView() {
   };
 
   return (
-    <div className="world-page">
+    <div className="world-page world-anim" ref={pageRef}>
       <section className="world-hero">
+        <div className="world-glass-sheen" aria-hidden="true" />
         <div className="world-in">
           <div className="world-hero-grid">
             <div className="world-hero-copy">
-              <h1 id="main-content" tabIndex={-1}>
-                World overview
+              <h1 id="main-content" tabIndex={-1} className="world-title">
+                <span className="world-title-in">World overview</span>
               </h1>
               <p className="world-hero-sub">
                 Compare macroeconomic figures across {COUNTRIES.length} countries. Click any column
@@ -327,7 +356,7 @@ export function WorldView() {
       </section>
 
       {worldState.macro && (
-        <section className="world-info-band">
+        <section className="world-info-band" data-world-reveal="info">
           <div className="world-in">
             <div className="world-meta-grid">
               <div>
